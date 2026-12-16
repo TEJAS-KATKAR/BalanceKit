@@ -295,6 +295,12 @@
     num(id,1,s.players,'player ID',true)
     return play(plan,id,true)
   }
+  function nodeOfType(plan,id,type){
+    const n=plan.nodes.get(id)
+    if(n?.type===type)return n
+    const ids=[...plan.nodes].filter(([,node])=>node.type===type).map(([key])=>key)
+    throw Error('Expected a '+type+' node'+(ids.length?'. Available: '+ids.join(', '):'. This project has no '+type+' nodes'))
+  }
   function percentiles(values){
     if(!values.length)return null
     values.sort((a,b)=>a-b)
@@ -304,8 +310,7 @@
   // Probability mass by streak length. For each item, discard paths on its
   // first hit to measure the probability of seeing it during this visit.
   function loot(s,id){
-    const n=compile(s).nodes.get(id)
-    insist(n?.type==='loot','Expected a loot node')
+    const n=nodeOfType(compile(s),id,'loot')
     const total=n.items.reduce((sum,item)=>sum+item.weight,0)
     const last=n.items.length-1
     const target=n.items[last].weight/total
@@ -379,8 +384,7 @@
     return {name:p.name,win,meanSeconds,p50WinSeconds:quantile(.5),p90WinSeconds:quantile(.9),curve}
   }
   function combat(s,id,builds=[]){
-    const n=compile(s).nodes.get(id)
-    insist(n?.type==='combat','Expected a combat node')
+    const n=nodeOfType(compile(s),id,'combat')
     insist(Array.isArray(builds)&&builds.length<=16,'Provide up to 16 builds')
     named(builds,'name')
     const total=s.profiles.reduce((v,p)=>v+p.weight,0)
