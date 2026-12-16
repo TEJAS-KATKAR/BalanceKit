@@ -122,6 +122,7 @@ for(const btn of document.querySelectorAll('[data-tab]'))btn.onclick=()=>{
   for(const other of document.querySelectorAll('[data-tab]')){
     $(other.dataset.tab).hidden=other!==btn
     other.classList.toggle('active',other===btn)
+    other.setAttribute('aria-pressed',String(other===btn))
   }
   graph()
 }
