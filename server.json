@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.jigballeta/balancekit",
+  "title": "BalanceKit",
+  "description": "Test game economies with simulated players. Find slow upgrades, analyze loot and compare fixes.",
+  "websiteUrl": "https://jigballeta.github.io/BalanceKit/",
+  "repository": {
+    "url": "https://github.com/jigballeta/BalanceKit",
+    "source": "github"
+  },
+  "version": "1.0.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "balancekit",
+      "version": "1.0.2",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,13 @@
 # Changes
 
+## 1.0.2 · MCP Registry and Connect agent
+
+- Start the MCP server with `npx balancekit mcp`. MCP Registry clients use this command. `balancekit-mcp` still works.
+- Copy a one-line `npx` setup command or an example prompt from **Connect agent**. Copy buttons thanks to @jay23606.
+- See the valid node IDs when a loot or combat command gets the wrong one. Thanks to @jay23606.
+- Hear which Crystal Quarry tab is selected in a screen reader. Thanks to @Divyanshgupta2580.
+- Explore a roguelite run in `examples/roguelite.json`. Thanks to @Moaz-Khur.
+
 ## 1.0.1 · Install from npm
 
 - Run `npx balancekit check scenario.json` without downloading the source.

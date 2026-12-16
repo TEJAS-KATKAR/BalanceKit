@@ -3,9 +3,11 @@ const argv=process.argv.slice(2)
 const json=argv.includes('--json')
 const [action,file,...args]=argv.filter(a=>a!=='--json')
 try {
-  const usage='Usage: balancekit [--json] run|check|compare|optimize|inspect|loot|combat|find|export <config.json> [candidate.json | player ID | node ID [builds.json] | node field min max steps | outcome [profile] [node]]'
+  const usage='Usage: balancekit [--json] run|check|compare|optimize|inspect|loot|combat|find|export <config.json> [candidate.json | player ID | node ID [builds.json] | node field min max steps | outcome [profile] [node]]\n       balancekit mcp'
   if(action==='--help'||action==='-h'){console.log(usage);process.exit(0)}
   if(action==='--version'){console.log(require('./package.json').version);process.exit(0)}
+  // MCP Registry clients start the package's default command.
+  if(action==='mcp')return require('./mcp')
   if(!['run','check','compare','optimize','inspect','loot','combat','find','export'].includes(action)||!file)
     throw Error(usage)
   const read=path=>JSON.parse(require('node:fs').readFileSync(path,'utf8').replace(/^\uFEFF/,''))
