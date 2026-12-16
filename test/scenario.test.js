@@ -73,3 +73,8 @@ test('the playable case reproduces profile counts, outcomes and traces',()=>{
   for(const p of a.profiles)assert.equal(p.players,traces.filter(t=>t.profile===p.name).length)
   assert.ok(a.nodes.some(n=>n.success>0&&n.success<1))
 })
+test('wrong node IDs list the valid nodes of the required type',()=>{
+  assert.throws(()=>sim.loot(sample,'nope'),{message:'Expected a loot node. Available: cache'})
+  assert.throws(()=>sim.combat(sample,'nope'),{message:'Expected a combat node. Available: reef'})
+  assert.throws(()=>sim.combat(sample,'cache'),{message:'Expected a combat node. Available: reef'})
+})
