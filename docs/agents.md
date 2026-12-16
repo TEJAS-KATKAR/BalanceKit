@@ -19,7 +19,7 @@ On Windows, if the client cannot start `npx`, use `cmd` as the command and put `
 
 ## Run from source
 
-Extract a copy of the source release and register it using the command shown by **Connect agent**. The offline HTML file by itself does not contain the MCP server. Use an absolute path, and keep the source directory in place. On Windows, forward slashes in the path avoid JSON escaping.
+Extract a copy of the source release and register it with the settings below. The offline HTML file by itself does not contain the MCP server. Use an absolute path, and keep the source directory in place. On Windows, forward slashes in the path avoid JSON escaping.
 
 ```json
 {

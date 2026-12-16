@@ -80,7 +80,7 @@ async function exercise(browser,filename){
   await click('#agents')
   assert.match(await page.inputValue('#prompt'),/run_scenario.*Tideglass Harbor/)
   await page.selectOption('#client',{index:1})
-  assert.match(await page.inputValue('#command'),/claude mcp add/)
+  assert.match(await page.inputValue('#command'),/claude mcp add .* -- npx -y --package=balancekit balancekit-mcp$/)
   await click('#close')
   if(process.env.BK_CAPTURE)await page.screenshot({path:process.env.BK_CAPTURE,fullPage:true})
   assert.match(await read('#notice'),/2 failed/)
