@@ -201,6 +201,18 @@ async function exercise(browser,filename){
   await pick('Lunch')
   await click('#remove')
   assert.equal(await lunch.count(),0)
+  await page.setInputFiles('#scenarioFile',{
+    name:'accented.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({...saved,title:'Café Über'}))
+  })
+  await page.getByText('Café Über',{exact:true}).waitFor()
+  for(const [button,name] of [['#saveProject','cafe-uber.json'],['#engineExport','cafe-uber.balancekit'],['#reportSave','cafe-uber-results.json']]){
+    const pending=page.waitForEvent('download')
+    await click(button)
+    const download=await pending
+    assert.equal(download.suggestedFilename(),name)
+    if(button==='#saveProject')assert.equal(JSON.parse(fs.readFileSync(await download.path())).title,'Café Über')
+  }
   await click('#classicMode')
   assert.equal(await page.inputValue('#surcharge'),String(require('../examples/tuned').surcharge))
   await page.setViewportSize({width:375,height:820})

@@ -53,7 +53,7 @@
     }
   }
   function downloadName(title,fallback,suffix=''){
-    const slug=String(title||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+    const slug=String(title||'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
     return slug?slug+suffix:fallback
   }
   function link(row,port,to){
