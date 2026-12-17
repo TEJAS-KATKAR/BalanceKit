@@ -459,5 +459,206 @@ globalThis.samples = {
         "max": 60
       }
     ]
+  },
+  "gacha": {
+    "version": 1,
+    "title": "Lumen Gacha Banner",
+    "seed": 7,
+    "players": 1000,
+    "start": "save",
+    "currencies": [
+      {
+        "name": "Gems",
+        "initial": 0,
+        "rate": 1.5
+      },
+      {
+        "name": "Tokens",
+        "initial": 0,
+        "rate": 0
+      }
+    ],
+    "profiles": [
+      {
+        "name": "Casual",
+        "weight": 60,
+        "activity": 0.8,
+        "variation": 0.08,
+        "skill": 1,
+        "patience": 3600
+      },
+      {
+        "name": "Devoted",
+        "weight": 40,
+        "activity": 1.3,
+        "variation": 0.08,
+        "skill": 1,
+        "patience": 3600
+      }
+    ],
+    "nodes": [
+      {
+        "id": "save",
+        "type": "upgrade",
+        "currency": "Gems",
+        "cost": 1200,
+        "multiplier": 1,
+        "next": "banner"
+      },
+      {
+        "id": "banner",
+        "type": "loot",
+        "pulls": 10,
+        "pity": 10,
+        "items": [
+          {
+            "name": "Scout",
+            "weight": 70,
+            "value": 5,
+            "currency": "Tokens"
+          },
+          {
+            "name": "Ranger",
+            "weight": 25,
+            "value": 15,
+            "currency": "Tokens"
+          },
+          {
+            "name": "Lumen",
+            "weight": 5,
+            "value": 0,
+            "currency": "Tokens"
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "metric": "completion",
+        "min": 0.95
+      },
+      {
+        "node": "save",
+        "metric": "p90",
+        "max": 1200
+      },
+      {
+        "node": "banner",
+        "metric": "hit",
+        "item": "Lumen",
+        "min": 0.95
+      }
+    ]
+  },
+  "roguelite": {
+    "version": 1,
+    "title": "Ember Crypt",
+    "players": 1000,
+    "seed": 4242,
+    "start": "skirmish",
+    "currencies": [
+      {
+        "name": "Gold",
+        "initial": 10,
+        "rate": 0
+      },
+      {
+        "name": "Embers",
+        "initial": 0,
+        "rate": 0
+      }
+    ],
+    "profiles": [
+      {
+        "name": "Cautious",
+        "weight": 6,
+        "activity": 1,
+        "skill": 1,
+        "patience": 120,
+        "preference": 0.3
+      },
+      {
+        "name": "Reckless",
+        "weight": 4,
+        "activity": 1,
+        "skill": 1.25,
+        "patience": 60,
+        "preference": 0.9
+      }
+    ],
+    "nodes": [
+      {
+        "id": "skirmish",
+        "type": "combat",
+        "health": 40,
+        "power": 9,
+        "enemyHealth": 50,
+        "enemyPower": 9,
+        "critical": 0.2,
+        "interval": 2,
+        "currency": "Gold",
+        "reward": 20,
+        "next": "shrine"
+      },
+      {
+        "id": "shrine",
+        "type": "choice",
+        "currency": "Gold",
+        "cost": 25,
+        "appeal": 1,
+        "next": "relic",
+        "fail": "boss"
+      },
+      {
+        "id": "relic",
+        "type": "loot",
+        "pulls": 1,
+        "pity": 0,
+        "items": [
+          {
+            "name": "Cinder Ring",
+            "weight": 70,
+            "currency": "Embers",
+            "value": 5
+          },
+          {
+            "name": "Ash Crown",
+            "weight": 30,
+            "currency": "Embers",
+            "value": 20
+          }
+        ],
+        "next": "boss"
+      },
+      {
+        "id": "boss",
+        "type": "combat",
+        "health": 60,
+        "power": 10,
+        "enemyHealth": 80,
+        "enemyPower": 9,
+        "critical": 0.25,
+        "interval": 3,
+        "currency": "Embers",
+        "reward": 100
+      }
+    ],
+    "checks": [
+      {
+        "metric": "completion",
+        "min": 0.5
+      },
+      {
+        "metric": "reach",
+        "node": "boss",
+        "min": 0.7
+      },
+      {
+        "metric": "success",
+        "node": "boss",
+        "min": 0.6
+      }
+    ]
   }
+
 }

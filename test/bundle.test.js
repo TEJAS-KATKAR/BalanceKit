@@ -7,7 +7,7 @@ const vm=require('node:vm')
 const root=path.resolve(__dirname,'..')
 test('offline samples match the versioned examples',()=>{
   require('../samples')
-  for(const name of ['harbor','mill','builds','summit','foundry'])assert.deepEqual(globalThis.samples[name],require('../examples/'+name+'.json'))
+  for(const name of ['harbor','mill','builds','summit','foundry','gacha','roguelite'])assert.deepEqual(globalThis.samples[name],require('../examples/'+name+'.json'))
 })
 test('offline bundle includes editor assets, no remote fonts or linked scripts',t=>{
   const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'balancekit-'))
