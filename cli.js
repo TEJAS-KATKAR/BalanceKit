@@ -3,7 +3,31 @@ const argv=process.argv.slice(2)
 const json=argv.includes('--json')
 const [action,file,...args]=argv.filter(a=>a!=='--json')
 try {
-  const usage='Usage: balancekit [--json] run|check|compare|optimize|inspect|loot|combat|find|export <config.json> [candidate.json | player ID | node ID [builds.json] | node field min max steps | outcome [profile] [node]]\n       balancekit mcp\n       balancekit example [name]'
+  const usage=[
+    'Usage: balancekit [--json] <command> [arguments]',
+    '',
+    'Commands:',
+    '  run <config.json>                                Simulate the project and print the result',
+    '  check <config.json>                              Verify the project checks',
+    '  compare <baseline.json> <candidate.json>         Compare two scenarios',
+    '  optimize <config.json> <node> <field> <min> <max> <steps>',
+    '                                                   Try evenly spaced values for one node field',
+    '  inspect <config.json> <player ID>                Show one simulated player in detail',
+    '  loot <config.json> <node>                        Show the drop odds for a loot node',
+    '  combat <config.json> <node> [builds.json]        Simulate character matchups at a combat node',
+    '  find <config.json> <outcome> [profile] [node]    List players that match an outcome',
+    '  export <config.json>                             Print the project as a portable export',
+    '  mcp                                              Start the MCP server over stdio',
+    '  example [name]                                   Print a built-in example, or list them',
+    '  --json                                           Print JSON instead of text (any command)',
+    '  --version                                        Print the version',
+    '  --help, -h                                       Print this help',
+    '',
+    'Exit codes:',
+    '  0  Success',
+    '  1  A check, compare or optimize did not pass',
+    '  2  Error: unknown command, bad input or unreadable file',
+  ].join('\n')
   if(action==='--help'||action==='-h'){console.log(usage);process.exit(0)}
   if(action==='--version'){console.log(require('./package.json').version);process.exit(0)}
   // MCP Registry clients start the package's default command.
