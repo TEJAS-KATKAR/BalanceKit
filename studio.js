@@ -112,7 +112,15 @@
   })
   on('about',()=>el('studio').hidden?about():dialog('Scenario editor','<p>Choose a node to inspect it. Drag to move it. Use the route menus to reconnect nodes. A dashed line follows a defeat.</p><p><strong>Keyboard shortcuts</strong><br>Ctrl+Z: undo<br>Ctrl+Y or Ctrl+Shift+Z: redo<br>Alt + arrow keys: move the focused node<br>For undo and redo, use Cmd instead of Ctrl on a Mac.</p><p>Insert an event after any node. Project data lets you edit currencies, player profiles and checks together. Run the scenario after changing a value.</p><p>Results use a seeded model. Times for the full run include only finishers. Node times include every visitor. Save JSON before closing.</p>'))
   on('openProject',()=>{
-    dialog('Open a scenario','<p>Choose a built-in project or a saved scenario file.</p><button id="openHarbor">Tideglass Harbor</button><button id="openMill">River Mill</button><button id="openSummit">Summit Trail</button><button id="openFoundry">Foundry</button><button id="openGacha">Lumen Gacha Banner</button><button id="openRoguelite">Ember Crypt</button><button id="fromDisk">Import JSON</button>')
+    const builtIn=[
+      ['openHarbor','Tideglass Harbor','A failing release with a branching fight, a loot cache and prestige. Compare it with the fixed version.'],
+      ['openMill','River Mill','A small passing project with two currencies, an offline break and a rebuild.'],
+      ['openSummit','Summit Trail','Optional routes: players decide whether to spend tickets on the ridge before the summit.'],
+      ['openFoundry','Foundry','Competing purchases: four buying strategies spend gold in the same market.'],
+      ['openGacha','Lumen Gacha Banner','Saving gems for banner pulls with a pity guarantee.'],
+      ['openRoguelite','Ember Crypt','A roguelite run with fights, a risky shrine and a boss that can end the run.']
+    ]
+    dialog('Open a scenario','<p>Choose a built-in project or a saved scenario file.</p><ul class="scenarioList">'+builtIn.map(([id,name,info])=>'<li><button id="'+id+'" aria-describedby="'+id+'Info">'+name+'</button><span id="'+id+'Info">'+info+'</span></li>').join('')+'</ul><button id="fromDisk">Import JSON</button>')
     on('openFoundry',()=>open(samples.foundry))
     on('openSummit',()=>open(samples.summit))
     on('openHarbor',()=>open(samples.harbor))
