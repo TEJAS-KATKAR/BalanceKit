@@ -1,0 +1,50 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const os=require('node:os')
+const path=require('node:path')
+const {spawnSync}=require('node:child_process')
+const root=path.resolve(__dirname,'..')
+const cli=path.join(root,'cli.js')
+const run=args=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'})
+
+test('example prints a built-in scenario as JSON',()=>{
+  const r=run(['example','harbor'])
+  assert.equal(r.status,0,r.stderr)
+  assert.deepEqual(JSON.parse(r.stdout),require('../examples/harbor.json'))
+})
+
+test('example with no name lists the scenario examples only',()=>{
+  const r=run(['example'])
+  assert.equal(r.status,0,r.stderr)
+  const names=r.stdout.trim().split('\n')
+  for(const name of ['harbor','mill','gacha','roguelite','foundry','summit'])assert.ok(names.includes(name),name)
+  for(const notExample of ['builds','quarry','tuned'])assert.ok(!names.includes(notExample),notExample)
+})
+
+test('example output is a file check can read',t=>{
+  const printed=run(['example','mill'])
+  assert.equal(printed.status,0,printed.stderr)
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'balancekit-'))
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+  const file=path.join(tmp,'mill.json')
+  fs.writeFileSync(file,printed.stdout)
+  const checked=run(['check',file])
+  assert.equal(checked.status,0,checked.stderr)
+  assert.match(checked.stdout,/All checks passed\./)
+})
+
+test('example rejects an unknown name and exits 2',()=>{
+  const r=run(['example','nope'])
+  assert.equal(r.status,2)
+  assert.match(r.stderr,/Unknown example "nope"/)
+  assert.match(r.stderr,/harbor/)
+})
+
+test('example never reads outside examples/',()=>{
+  for(const name of ['../package','..%2fpackage','/etc/passwd','harbor.json']){
+    const r=run(['example',name])
+    assert.equal(r.status,2,name)
+    assert.match(r.stderr,/Available examples:/,name)
+  }
+})
