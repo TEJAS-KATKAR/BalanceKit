@@ -57,3 +57,15 @@ test('all node templates can be inserted into a one-currency project',()=>{
   assert.equal(h.project.nodes.length,1+Object.keys(sim.fields).length)
   assert.doesNotThrow(()=>sim.run(h.project))
 })
+test('history shortcuts map Ctrl/Cmd+Z, Ctrl+Y and Ctrl+Shift+Z, and stay out of the way otherwise',()=>{
+  const key=(k,mods={})=>editor.historyShortcut({key:k,...mods})
+  assert.equal(key('z',{ctrlKey:true}),'undo')
+  assert.equal(key('Z',{metaKey:true,shiftKey:true}),'redo')
+  assert.equal(key('y',{ctrlKey:true}),'redo')
+  assert.equal(key('Y',{metaKey:true}),'redo')
+  // Blocked contexts (typing in a field, open dialog, Quarry page) keep native behavior.
+  assert.equal(editor.historyShortcut({key:'z',ctrlKey:true},true),null)
+  assert.equal(key('z'),null)
+  assert.equal(key('z',{altKey:true,ctrlKey:true}),null)
+  assert.equal(key('x',{ctrlKey:true}),null)
+})
