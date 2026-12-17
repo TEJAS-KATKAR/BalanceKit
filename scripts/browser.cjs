@@ -45,7 +45,39 @@ async function keyboard(browser,filename,mobile){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await page.close()
 }
+async function replayKeyboard(browser,filename,mobile){
+  const page=await browser.newPage({viewport:{width:mobile?375:1350,height:812}})
+  page.setDefaultTimeout(4000)
+  try{
+    await page.goto(pathToFileURL(path.resolve(filename)).href)
+    await page.locator('#classicMode').click()
+    await page.locator('[data-tab="replay"]').click()
+    const button=page.getByRole('button',{name:'Download player replay CSV'})
+    for(const [id,key] of [[47,'Enter'],[2,'Space']]){
+      await page.locator('#player').fill(String(id))
+      await page.keyboard.press('Tab')
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'replayCsv')
+      assert.ok(await button.evaluate(b=>{
+        const r=b.getBoundingClientRect()
+        return r.left>=0&&r.right<=innerWidth
+      }))
+      const pending=page.waitForEvent('download')
+      await page.keyboard.press(key)
+      const download=await pending
+      assert.equal(download.suggestedFilename(),'quarry-player-'+id+'-replay.csv')
+      const rows=fs.readFileSync(await download.path(),'utf8').trimEnd().split(/\r?\n/)
+      assert.equal(rows.shift(),'Level,Cost,Coins/s,Wait (seconds),Elapsed (seconds)')
+      const events=require('../core').inspect({},id)
+      const values=rows.map(row=>row.split(',').map(Number))
+      assert.deepEqual(values,events.map(e=>[e.level,e.cost,e.rate,e.wait,e.elapsed]))
+      assert.equal(values.reduce((sum,row)=>sum+row[3],0),values.at(-1)[4])
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }finally{await page.close()}
+}
 async function exercise(browser,filename){
+  await replayKeyboard(browser,filename,true)
+  await replayKeyboard(browser,filename,false)
   await keyboard(browser,filename,true)
   await keyboard(browser,filename,false)
   const page=await browser.newPage({viewport:{width:1350,height:960}})
