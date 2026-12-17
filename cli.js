@@ -3,14 +3,27 @@ const argv=process.argv.slice(2)
 const json=argv.includes('--json')
 const [action,file,...args]=argv.filter(a=>a!=='--json')
 try {
-  const usage='Usage: balancekit [--json] run|check|compare|optimize|inspect|loot|combat|find|export <config.json> [candidate.json | player ID | node ID [builds.json] | node field min max steps | outcome [profile] [node]]\n       balancekit mcp'
+  const usage='Usage: balancekit [--json] run|check|compare|optimize|inspect|loot|combat|find|export <config.json> [candidate.json | player ID | node ID [builds.json] | node field min max steps | outcome [profile] [node]]\n       balancekit mcp\n       balancekit example [name]'
   if(action==='--help'||action==='-h'){console.log(usage);process.exit(0)}
   if(action==='--version'){console.log(require('./package.json').version);process.exit(0)}
   // MCP Registry clients start the package's default command.
   if(action==='mcp')return require('./mcp')
+  const read=path=>JSON.parse(require('node:fs').readFileSync(path,'utf8').replace(/^\uFEFF/,''))
+  if(action==='example'){
+    const fs=require('node:fs'),path=require('node:path')
+    const dir=path.join(__dirname,'examples')
+    // Only scenario projects (version 1) are examples; files such as
+    // builds.json, quarry.json and tuned.json are not scenarios.
+    const names=fs.readdirSync(dir).filter(f=>f.endsWith('.json')).filter(f=>{
+      try{return read(path.join(dir,f))?.version===1}catch{return false}
+    }).map(f=>f.slice(0,-'.json'.length)).sort()
+    if(!file){console.log(names.join('\n'));return}
+    if(!names.includes(file))throw Error(`Unknown example "${file}". Available examples: ${names.join(', ')}`)
+    console.log(JSON.stringify(read(path.join(dir,file+'.json')),null,2))
+    return
+  }
   if(!['run','check','compare','optimize','inspect','loot','combat','find','export'].includes(action)||!file)
     throw Error(usage)
-  const read=path=>JSON.parse(require('node:fs').readFileSync(path,'utf8').replace(/^\uFEFF/,''))
   const input=read(file)
   const bk=input?.version===1?require('./scenario'):require('./core')
   const [node,field,min,max,steps]=args

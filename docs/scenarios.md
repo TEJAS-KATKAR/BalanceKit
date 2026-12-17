@@ -9,6 +9,15 @@ node cli.js run examples/harbor.json
 node cli.js optimize examples/harbor.json ferry cost 600 1150 12
 ```
 
+To start from a built-in scenario without cloning the files by hand, print one with the `example` command and redirect it to a file that `check` can read:
+
+```sh
+node cli.js example harbor > harbor.json
+node cli.js check harbor.json
+```
+
+On Windows PowerShell, `>` can save UTF-16 text that `check` cannot read, so pipe through `Out-File` instead: `node cli.js example harbor | Out-File harbor.json -Encoding utf8`. Running `node cli.js example` with no name lists the available scenarios (only scenario projects; `examples/builds.json` and similar non-scenario files are left out). An unknown name prints the available names and exits 2.
+
 Run prints the cohort report. Check prints a short summary. Use `check --json` for the original JSON report. Check exits 1 on missed bounds and optimize exits 1 when no sampled candidate passes, even though its JSON includes a best attempt. Invalid input returns 2. Inspect uses one-based IDs and includes state after every node. Optimize prints the proposed config, full verification report and sampled points. It never writes the source file. Save just the returned config object to rerun the candidate.
 
 ## Competing purchases
