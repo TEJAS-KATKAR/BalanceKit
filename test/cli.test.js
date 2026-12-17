@@ -41,6 +41,22 @@ test('example rejects an unknown name and exits 2',()=>{
   assert.match(r.stderr,/harbor/)
 })
 
+test('help lists every supported command on its own line',()=>{
+  const r=run(['--help'])
+  assert.equal(r.status,0,r.stderr)
+  const lines=r.stdout.split('\n')
+  for(const name of ['run','check','compare','optimize','inspect','loot','combat','find','export','mcp','example','--json','--version']){
+    assert.ok(lines.some(line=>line.startsWith('  '+name+' ')),name)
+  }
+})
+
+test('help explains exit codes 0, 1 and 2',()=>{
+  const r=run(['--help'])
+  assert.equal(r.status,0,r.stderr)
+  assert.match(r.stdout,/Exit codes:/)
+  for(const code of ['0','1','2'])assert.match(r.stdout,new RegExp('^  '+code+'  ','m'),code)
+})
+
 test('example never reads outside examples/',()=>{
   for(const name of ['../package','..%2fpackage','/etc/passwd','harbor.json']){
     const r=run(['example',name])
