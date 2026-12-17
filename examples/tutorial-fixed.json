@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "title": "Lantern Workshop",
+  "players": 100,
+  "seed": 42,
+  "start": "bench",
+  "currencies": [
+    {"name": "Coins", "rate": 2, "initial": 40}
+  ],
+  "profiles": [
+    {"name": "Beginner", "weight": 1, "activity": 1, "skill": 1, "patience": 120}
+  ],
+  "nodes": [
+    {"id": "bench", "type": "upgrade", "currency": "Coins", "cost": 120, "multiplier": 2, "next": "tools"},
+    {"id": "tools", "type": "upgrade", "currency": "Coins", "cost": 120, "multiplier": 2, "next": "lamp"},
+    {"id": "lamp", "type": "upgrade", "currency": "Coins", "cost": 120, "multiplier": 2}
+  ],
+  "checks": [
+    {"metric": "completion", "min": 1},
+    {"node": "bench", "metric": "p90", "max": 45},
+    {"metric": "p90", "max": 90}
+  ]
+}
