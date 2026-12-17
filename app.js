@@ -91,12 +91,29 @@ function waitTable(){
     true
   ).replace('<table>','<table><caption>Wait times by upgrade level</caption>')
 }
-function replay(){
+function selectedReplay(){
   const c=current.config, el=$('player')
   el.max=c.players
   el.value=Math.min(c.players,Math.max(1,Math.floor(Number(el.value)||1)))
-  $('journey').innerHTML=table(['Level','Cost','Coins/s','Wait','Elapsed'],bk.inspect(c,Number(el.value)).map(e=>
-    [e.level,e.cost,Number(e.rate.toPrecision(4)),'<span class="'+(e.wait>c.target?'bad':'')+'">'+time(e.wait)+'</span>',time(e.elapsed)]))
+  const player=Number(el.value)
+  return {player,events:bk.inspect(c,player)}
+}
+function replayCsv(events){
+  return ['Level,Cost,Coins/s,Wait (seconds),Elapsed (seconds)',...events.map(e=>
+    [e.level,e.cost,e.rate,e.wait,e.elapsed].join(','))].join('\r\n')+'\r\n'
+}
+function downloadReplay(){
+  const {player,events}=selectedReplay()
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([replayCsv(events)],{type:'text/csv;charset=utf-8'}))
+  link.download='quarry-player-'+player+'-replay.csv'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+function replay(){
+  const {events}=selectedReplay()
+  $('journey').innerHTML=table(['Level','Cost','Coins/s','Wait','Elapsed'],events.map(e=>
+    [e.level,e.cost,Number(e.rate.toPrecision(4)),'<span class="'+(e.wait>current.config.target?'bad':'')+'">'+time(e.wait)+'</span>',time(e.elapsed)]))
 }
 function render(){
   const {config:c,pass,failed,worst,finish,stalled}=current
@@ -117,6 +134,7 @@ function render(){
 }
 $('percentile').onchange=graph
 $('player').onchange=replay
+$('replayCsv').onclick=downloadReplay
 window.onresize=graph
 for(const btn of document.querySelectorAll('[data-tab]'))btn.onclick=()=>{
   for(const other of document.querySelectorAll('[data-tab]')){
