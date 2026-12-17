@@ -112,11 +112,13 @@
   })
   on('about',()=>el('studio').hidden?about():dialog('Scenario editor','<p>Choose a node to inspect it. Drag to move it, or use Alt + arrow keys while it has focus. Use the route menus to reconnect nodes. A dashed line follows a defeat.</p><p>Insert an event after any node. Project data lets you edit currencies, player profiles and checks together. Run the scenario after changing a value.</p><p>Results use a seeded model. Times for the full run include only finishers. Node times include every visitor. Save JSON before closing.</p>'))
   on('openProject',()=>{
-    dialog('Open a scenario','<p>Choose a built-in project or a saved scenario file.</p><button id="openHarbor">Tideglass Harbor</button><button id="openMill">River Mill</button><button id="openSummit">Summit Trail</button><button id="openFoundry">Foundry</button><button id="fromDisk">Import JSON</button>')
+    dialog('Open a scenario','<p>Choose a built-in project or a saved scenario file.</p><button id="openHarbor">Tideglass Harbor</button><button id="openMill">River Mill</button><button id="openSummit">Summit Trail</button><button id="openFoundry">Foundry</button><button id="openGacha">Lumen Gacha Banner</button><button id="openRoguelite">Ember Crypt</button><button id="fromDisk">Import JSON</button>')
     on('openFoundry',()=>open(samples.foundry))
     on('openSummit',()=>open(samples.summit))
     on('openHarbor',()=>open(samples.harbor))
     on('openMill',()=>open(samples.mill))
+    on('openGacha',()=>open(samples.gacha))
+    on('openRoguelite',()=>open(samples.roguelite))
     on('fromDisk',()=>el('scenarioFile').click())
   })
   el('scenarioFile').onchange=async e=>{
