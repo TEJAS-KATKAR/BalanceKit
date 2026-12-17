@@ -76,3 +76,10 @@ test('download names use scenario titles and fall back when a title has no usabl
   assert.equal(editor.downloadName('Tideglass Harbor','results','-results'),'tideglass-harbor-results')
   assert.equal(editor.downloadName('?!@#$','results','-results'),'results')
 })
+test('download names keep Latin letters with accents and preserve the fallback',()=>{
+  assert.equal(editor.downloadName('Café Über','scenario'),'cafe-uber')
+  assert.equal(editor.downloadName('Cafe\u0301 U\u0308ber','scenario'),'cafe-uber')
+  assert.equal(editor.downloadName('Café Über','results','-results'),'cafe-uber-results')
+  assert.equal(editor.downloadName('\u0301?!','scenario'),'scenario')
+  assert.equal(editor.downloadName('東京','results','-results'),'results')
+})
