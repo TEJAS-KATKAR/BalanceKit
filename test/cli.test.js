@@ -93,3 +93,46 @@ test('compare names the second file when its JSON is broken',t=>{
   assert.equal(r.status,2)
   assert.match(r.stderr,/^broken candidate\.json: .+/)
 })
+
+test('check reads a UTF-16LE file with FF FE header',t=>{
+  const printed=run(['example','mill'])
+  assert.equal(printed.status,0,printed.stderr)
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'balancekit-'))
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+  const file=path.join(tmp,'mill-utf16.json')
+  const utf16WithBom=Buffer.concat([Buffer.from([0xff,0xfe]),Buffer.from(printed.stdout,'utf16le')])
+  fs.writeFileSync(file,utf16WithBom)
+  const checked=run(['check',file])
+  assert.equal(checked.status,0,checked.stderr)
+  assert.match(checked.stdout,/All checks passed\./)
+})
+
+test('check reads UTF-8 files with and without BOM',t=>{
+  const printed=run(['example','mill'])
+  assert.equal(printed.status,0,printed.stderr)
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'balancekit-'))
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+  const noBomFile=path.join(tmp,'mill-utf8.json')
+  const bomFile=path.join(tmp,'mill-utf8-bom.json')
+  fs.writeFileSync(noBomFile,printed.stdout,'utf8')
+  fs.writeFileSync(bomFile,'\uFEFF'+printed.stdout,'utf8')
+  for(const f of [noBomFile,bomFile]){
+    const checked=run(['check',f])
+    assert.equal(checked.status,0,checked.stderr)
+    assert.match(checked.stdout,/All checks passed\./)
+  }
+})
+
+test('check names broken JSON in UTF-16LE and exits 2',t=>{
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'balancekit-'))
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+  const brokenName='broken-utf16.json'
+  const file=path.join(tmp,brokenName)
+  const brokenUtf16=Buffer.concat([Buffer.from([0xff,0xfe]),Buffer.from('{','utf16le')])
+  fs.writeFileSync(file,brokenUtf16)
+  const r=run(['check',brokenName],tmp)
+  let parserMessage
+  try{JSON.parse('{')}catch(e){parserMessage=e.message}
+  assert.equal(r.status,2)
+  assert.equal(r.stderr.trim(),brokenName+': '+parserMessage)
+})
