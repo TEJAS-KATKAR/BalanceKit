@@ -6,7 +6,7 @@ const path=require('node:path')
 const {spawnSync}=require('node:child_process')
 const root=path.resolve(__dirname,'..')
 const cli=path.join(root,'cli.js')
-const run=args=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8'})
+const run=(args,cwd)=>spawnSync(process.execPath,[cli,...args],{encoding:'utf8',cwd})
 
 test('example prints a built-in scenario as JSON',()=>{
   const r=run(['example','harbor'])
@@ -47,4 +47,33 @@ test('example never reads outside examples/',()=>{
     assert.equal(r.status,2,name)
     assert.match(r.stderr,/Available examples:/,name)
   }
+})
+
+test('check names the invalid JSON file exactly as typed',t=>{
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'balancekit-'))
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+  fs.writeFileSync(path.join(tmp,'broken.json'),'{')
+  const r=run(['check','./broken.json'],tmp)
+  let parserMessage
+  try{JSON.parse('{')}catch(e){parserMessage=e.message}
+  assert.equal(r.status,2)
+  assert.equal(r.stderr.trim(),'./broken.json: '+parserMessage)
+})
+
+test('check names the missing file and exits 2',t=>{
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'balancekit-'))
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+  const r=run(['check','nope.json'],tmp)
+  assert.equal(r.status,2)
+  assert.equal(r.stderr.trim(),"Can't find nope.json")
+})
+
+test('compare names the second file when its JSON is broken',t=>{
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'balancekit-'))
+  t.after(()=>fs.rmSync(tmp,{recursive:true,force:true}))
+  fs.copyFileSync(path.join(root,'examples','mill.json'),path.join(tmp,'baseline.json'))
+  fs.writeFileSync(path.join(tmp,'broken candidate.json'),'{')
+  const r=run(['compare','baseline.json','broken candidate.json'],tmp)
+  assert.equal(r.status,2)
+  assert.match(r.stderr,/^broken candidate\.json: .+/)
 })
