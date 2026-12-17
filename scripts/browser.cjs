@@ -21,6 +21,22 @@ async function keyboard(browser,filename,mobile){
       return b.left>=v.left&&b.right<=v.right&&b.top>=v.top&&b.bottom<=v.bottom
     })
   }))
+  await page.locator('#about').focus()
+  await key('Enter')
+  const help=page.getByRole('dialog',{name:'Scenario editor'})
+  await help.waitFor()
+  const helpText=await help.innerText()
+  assert.match(helpText,/Ctrl\+Z: undo/)
+  assert.match(helpText,/Ctrl\+Y or Ctrl\+Shift\+Z: redo/)
+  assert.match(helpText,/Alt \+ arrow keys: move the focused node/)
+  assert.match(helpText,/use Cmd instead of Ctrl on a Mac/i)
+  assert.ok(await help.evaluate(d=>{
+    const r=d.getBoundingClientRect()
+    return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&d.scrollWidth<=d.clientWidth&&d.scrollHeight<=d.clientHeight
+  }))
+  await key('Escape')
+  assert.ok(await help.isHidden())
+  assert.equal(await focus(),'about')
   await page.locator('#headline .percentile').focus()
   assert.ok(await page.isVisible('#percentileHelp'))
   await key('Escape')

@@ -21,7 +21,15 @@ Try **Open → Summit Trail → Players → Find player**. Filter by result, pro
 
 Select a node and use Insert after, Insert on loss, or Insert at start. The inserted node reconnects to the existing path. Select a new destination from the route list to change the connection. Keep all nodes reachable and avoid cycles. For a larger rewire, edit Project data as one transaction. A failed validation leaves the prior version intact.
 
-Use drag or Alt + arrow keys on a focused node to reposition it. Fit zooms out. Auto layout clears manual positions. Undo stores the previous 80 revisions. Renaming a node rewrites references but changes that node's random stream. A node referenced by a test requires removing or redirecting the test before deletion.
+Drag a node to reposition it, or use these keyboard shortcuts:
+
+- Ctrl+Z: undo
+- Ctrl+Y or Ctrl+Shift+Z: redo
+- Alt + arrow keys: move the focused node
+
+For undo and redo, use Cmd instead of Ctrl on a Mac.
+
+Fit zooms out. Auto layout clears manual positions. Undo stores the previous 80 revisions. Renaming a node rewrites references but changes that node's random stream. A node referenced by a test requires removing or redirecting the test before deletion.
 
 The inspector edits numeric fields and routes. Project data exposes the full [scenario format](scenarios.md), including currencies and player profiles. Edit checks and Edit drops accept arrays of JSON objects. Apply changes validates the full project. Run scenario after changing inputs. An invalid project cannot replace a working one.
 
