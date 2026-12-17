@@ -141,7 +141,7 @@
     const typing=e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')
     const blocked=!!typing||el('studio').hidden||document.querySelector('dialog')?.open
     const action=GraphEditor.historyShortcut(e,blocked)
-    if(!action)return
+    if(!action||(action==='undo'&&!history.canUndo)||(action==='redo'&&!history.canRedo))return
     e.preventDefault()
     mutate(()=>history[action]())
   })
