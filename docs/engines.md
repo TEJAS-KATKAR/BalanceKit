@@ -1,6 +1,6 @@
 # Use the balance data in a game
 
-In **Scenario editor**, choose **Engine export** to download project.balancekit. Save JSON separately to keep the editable scenario. To automate the export from a shell that writes UTF-8, use:
+In **Scenario editor**, choose **Engine export** to download a `.balancekit` file named after the scenario, such as `tideglass-harbor.balancekit`. Save JSON separately to keep the editable scenario. To automate the export from a shell that writes UTF-8, use:
 
 ```sh
 node cli.js export examples/harbor.json > harbor.balancekit
