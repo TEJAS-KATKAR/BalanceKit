@@ -137,6 +137,14 @@
   on('runProject',run)
   on('undo',()=>mutate(()=>history.undo()))
   on('redo',()=>mutate(()=>history.redo()))
+  document.addEventListener('keydown',e=>{
+    const typing=e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')
+    const blocked=!!typing||el('studio').hidden||document.querySelector('dialog')?.open
+    const action=GraphEditor.historyShortcut(e,blocked)
+    if(!action||(action==='undo'&&!history.canUndo)||(action==='redo'&&!history.canRedo))return
+    e.preventDefault()
+    mutate(()=>history[action]())
+  })
   on('arrange',()=>{mutate(()=>history.change(d=>d.nodes.forEach(n=>{delete n.x;delete n.y})),true);fit()})
   function editData(title,data,apply){
     dialog(title,'<p>Edit JSON. Changes apply together after validation.</p><textarea aria-label="JSON data" id="dataEditor" spellcheck="false" rows="16"></textarea><p role="alert" id="issue" class="bad"></p><button id="applyData" class="primary">Apply changes</button>')

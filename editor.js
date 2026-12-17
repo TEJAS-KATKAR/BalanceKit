@@ -114,7 +114,16 @@
       }
     }
   }
-  const api={create,layout,template}
+  // Map a keydown-like event to a history action, or null to leave it alone.
+  // `blocked` covers typing in a field, an open dialog, and the Quarry page.
+  function historyShortcut(event,blocked=false){
+    if(blocked||event.altKey||!(event.ctrlKey||event.metaKey))return null
+    const key=String(event.key||'').toLowerCase()
+    if(key==='z')return event.shiftKey?'redo':'undo'
+    if(key==='y')return 'redo'
+    return null
+  }
+  const api={create,layout,template,historyShortcut}
   if(typeof module!=='undefined')module.exports=api
   else root.GraphEditor=api
 })(globalThis)
