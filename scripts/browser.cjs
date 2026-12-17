@@ -133,7 +133,9 @@ async function exercise(browser,filename){
   await page.mouse.up()
   const downloaded=page.waitForEvent('download')
   await click('#saveProject')
-  const data=fs.readFileSync(await (await downloaded).path())
+  const projectDownload=await downloaded
+  assert.equal(projectDownload.suggestedFilename(),'tideglass-harbor.json')
+  const data=fs.readFileSync(await projectDownload.path())
   const saved=JSON.parse(data)
   const meal=saved.nodes.find(n=>n.id==='Lunch')
   assert.equal(meal.duration,67)
@@ -149,8 +151,11 @@ async function exercise(browser,filename){
   const asset=page.waitForEvent('download')
   await click('#engineExport')
   const resource=await asset
-  assert.equal(resource.suggestedFilename(),'project.balancekit')
+  assert.equal(resource.suggestedFilename(),'summit-trail.balancekit')
   assert.deepEqual(JSON.parse(fs.readFileSync(await resource.path())),require('../exchange').encode(require('../examples/summit.json')))
+  const report=page.waitForEvent('download')
+  await click('#reportSave')
+  assert.equal((await report).suggestedFilename(),'summit-trail-results.json')
   await view('players')
   await click('#findPlayer')
   await page.selectOption('#outcome','defeated')
