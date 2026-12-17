@@ -144,3 +144,9 @@ input:focus,select:focus,textarea:focus{background:var(--surface);border-color:v
   #checkBanner{padding:9px 12px;justify-content:space-between}
   #delta:not(:empty){display:block;margin:5px 0 0}
 }
+.scenarioList{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
+.scenarioList li{display:grid;grid-template-columns:11.5em 1fr;align-items:center;gap:4px 12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.scenarioList li:last-child{border-bottom:0}
+.scenarioList button{margin:0;width:100%;justify-content:flex-start}
+.scenarioList span{color:var(--muted);font-size:13px;line-height:1.35}
+@media (max-width:560px){.scenarioList li{grid-template-columns:1fr}}
