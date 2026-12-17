@@ -130,12 +130,12 @@
     }catch(error){warning(error)}
     finally{e.target.value=''}
   }
-  on('saveProject',()=>{save(s,'scenario');lastSaved=JSON.stringify(s);msg('Scenario JSON exported')})
+  on('saveProject',()=>{save(s,GraphEditor.downloadName(s.title,'scenario'));lastSaved=JSON.stringify(s);msg('Scenario JSON exported')})
   on('engineExport',()=>{
-    save(BalanceExchange.encode(s),'project','.balancekit')
+    save(BalanceExchange.encode(s),GraphEditor.downloadName(s.title,'project'),'.balancekit')
     msg('Runtime data exported for Unity, Godot and Roblox. Save JSON separately to keep your editable project.')
   })
-  on('reportSave',()=>{if(report)save({scenario:s,report},'results')})
+  on('reportSave',()=>{if(report)save({scenario:s,report},GraphEditor.downloadName(s.title,'results','-results'))})
   on('runProject',run)
   on('undo',()=>mutate(()=>history.undo()))
   on('redo',()=>mutate(()=>history.redo()))

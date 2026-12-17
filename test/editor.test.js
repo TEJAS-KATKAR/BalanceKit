@@ -69,3 +69,10 @@ test('history shortcuts map Ctrl/Cmd+Z, Ctrl+Y and Ctrl+Shift+Z, and stay out of
   assert.equal(key('z',{altKey:true,ctrlKey:true}),null)
   assert.equal(key('x',{ctrlKey:true}),null)
 })
+test('download names use scenario titles and fall back when a title has no usable characters',()=>{
+  assert.equal(editor.downloadName('Tideglass Harbor','scenario'),'tideglass-harbor')
+  assert.equal(editor.downloadName('Tideglass?! Harbor','scenario'),'tideglass-harbor')
+  assert.equal(editor.downloadName('?!@#$','scenario'),'scenario')
+  assert.equal(editor.downloadName('Tideglass Harbor','results','-results'),'tideglass-harbor-results')
+  assert.equal(editor.downloadName('?!@#$','results','-results'),'results')
+})

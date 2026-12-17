@@ -52,6 +52,10 @@
       default:throw Error('Unknown type')
     }
   }
+  function downloadName(title,fallback,suffix=''){
+    const slug=String(title||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
+    return slug?slug+suffix:fallback
+  }
   function link(row,port,to){
     if(port!=='next'&&!(port==='fail'&&['combat','choice'].includes(row.type)))throw Error('Invalid output')
     if(to)row[port]=to
@@ -123,7 +127,7 @@
     if(key==='y')return 'redo'
     return null
   }
-  const api={create,layout,template,historyShortcut}
+  const api={create,layout,template,historyShortcut,downloadName}
   if(typeof module!=='undefined')module.exports=api
   else root.GraphEditor=api
 })(globalThis)
