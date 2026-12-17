@@ -37,6 +37,26 @@ After each purchase the player ranks all buildings below their cap that they can
 
 Optional profile variation from 0 to 0.9 scales each player's activity uniformly from 1 − variation to 1 + variation. Harbor uses 0.08. The same player keeps the same factor across nodes and prestige. Omitting it preserves fixed profile rates.
 
+## Beginner tutorial: flat-price upgrades
+
+[Lantern Workshop](../examples/tutorial.json) uses seed 42 and 100 identical beginner players. The three upgrades cost 120 coins each and double the earning rate. With zero starting coins and 2 coins per second, the opening bench takes 60 seconds, the tools take 30 and the lamp takes 15. The first upgrade is the slowest even though its price is identical to the others.
+
+The checks require 100% completion, a bench P90 of at most 45 seconds and a total P90 of at most 90 seconds. The [corrected tutorial](../examples/tutorial-fixed.json) gives each player 40 starting coins without changing prices, rates, seed or checks. The bench now takes (120 − 40) / 2 = 40 seconds. Later waits do not change.
+
+| P90 wait | Original | Corrected |
+| --- | ---: | ---: |
+| Bench | 60 s | 40 s |
+| Tools | 30 s | 30 s |
+| Lamp | 15 s | 15 s |
+| Total | 105 s | 85 s |
+
+```sh
+node cli.js check examples/tutorial.json
+node cli.js check examples/tutorial-fixed.json
+```
+
+The first command reports two failed time checks and exits 1; the second passes and exits 0. Both have 100% completion. This shows why a tutorial pacing rule should check the first purchase separately from the whole run.
+
 ## Work an example by hand
 
 An Evening player in River Mill starts earning 1.6 timber and 0.8 grain per second. The first wheel costs 120 timber, so it takes 75 seconds. At purchase the grain wallet holds 60 and the timber rate doubles. The ten-minute break earns only 60 seconds of production because its cap is 120 seconds at half efficiency. That adds 192 timber and 48 grain. The silo requires another 72 grain, which takes 90 seconds. Rebuilding then restores the starting wallets, clears temporary upgrades and doubles both base rates. The second wheel takes 37.5 seconds.
